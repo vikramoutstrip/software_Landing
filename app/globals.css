@@ -1,26 +1,108 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --brand: #2563eb;        /* primary brand */
+  --brand-hover: #1d4ed8;  /* button hover */
+  --page: #f5f7fb;         /* page background */
+  --surface: #ffffff;      /* cards, header, modals */
+  --ink: #111827;          /* primary text, dark footer */
+  --muted: #475569;        /* secondary text */
+  --line: #dbe3ef;         /* borders and dividers */
+  --soft: #f8fafc;         /* secondary background */
+  --tint: #eff6ff;         /* light blue highlight */
+  --footer: #111827;       /* dark footer */
+  --curve: #f3f4f6;        /* curved products section */
+  --gold: #f5b544;         /* warm golden decorations */
+  --amber-dark: #92400e;   /* dark amber text on gold badges */
+  --background: var(--page);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-hover);
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-soft: var(--soft);
+  --color-tint: var(--tint);
+  --color-footer: var(--footer);
+  --color-curve: var(--curve);
+  --color-gold: var(--gold);
+  --color-amber-dark: var(--amber-dark);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+body { background: var(--page); color: var(--ink); font-family: var(--font-inter), system-ui, sans-serif; }
+
+
+
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s ease; }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .8s ease both; }
+
+
+.hand { font-family: var(--font-hand), "Segoe Print", cursive; letter-spacing: -0.01em; }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.brush { animation: wipe .9s .35s cubic-bezier(.65,0,.35,1) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.underline-draw path { stroke-dasharray: 1; animation: draw .8s .9s ease-out both; }
+
+/* Floating contact rail: the label column grows 0fr -> 1fr, so the item extends left while the icon stays put.
+   Plain :hover (not Tailwind's hover: variant) so it also works where (hover: hover) is not reported. */
+.fc-label { display: grid; grid-template-columns: 0fr; transition: grid-template-columns 400ms ease-in-out; }
+.fc-item:hover .fc-label, .fc-item:focus-visible .fc-label { grid-template-columns: 1fr; }
+
+/* Coming Soon bursts: strokes draw themselves in, stars and dots pop. */
+.burst path[pathLength] { stroke-dasharray: 1; animation: draw .55s ease-out both; animation-delay: var(--d, 0s); }
+@keyframes pop { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+.burst .pop { transform-box: fill-box; transform-origin: center; animation: pop .45s ease-out both; animation-delay: var(--d, 0s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .burst path[pathLength] { animation: none; stroke-dasharray: none; }
+  .burst .pop { animation: none; }
+  .fc-label { transition: none; }
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .rise, .brush { animation: none; }
+  .underline-draw path { animation: none; stroke-dasharray: none; }
+}
+
+/* Topographic line-art backdrop, softened by a light overlay so text stays easy to read. */
+.topo-bg {
+  background-color: var(--soft);
+  background-image:
+    linear-gradient(rgb(248 250 252 / 0.45), rgb(248 250 252 / 0.45)),
+    url("/backgrounds/topo.webp");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+.arcs-bg {
+  background-color: #f7f4f2;
+
+  background-image:
+    linear-gradient(
+      rgba(248, 247, 244, 0.96),
+      rgba(250, 246, 243, 0.96)
+    ),
+    url("/backgrounds/arcs.webp");
+
+  background-repeat: repeat;
+  background-position: center top;
+  background-size: auto, 300px 300px;
+}
+
+@media (min-width: 768px) {
+  .arcs-bg {
+    background-size: auto, 420px 420px;
   }
 }
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (min-width: 768px) {
+  .arcs-bg { background-size: auto, 420px 420px; }
 }
