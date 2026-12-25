@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { appendFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import { NextResponse } from "next/server";
+import { sendDemoRequestEmails } from "@/lib/mailer";
 import { emptyDemo, validateDemo, type DemoValues } from "@/lib/demo-form";
 
 // Demo requests are appended (one JSON object per line) to data/demo-requests.jsonl.
@@ -9,10 +10,11 @@ import { emptyDemo, validateDemo, type DemoValues } from "@/lib/demo-form";
 // read-only/serverless hosting, replace `saveRequest` with a database or email call.
 const FILE = path.join(process.cwd(), "data", "demo-requests.jsonl");
 
-async function saveRequest(values: DemoValues) {
+async function saveRequest(values: DemoValues): Promise<string> {
   await mkdir(path.dirname(FILE), { recursive: true });
   const record = { id: randomUUID(), createdAt: new Date().toISOString(), ...values };
   await appendFile(FILE, JSON.stringify(record) + "\n", "utf8");
+  return record.id;
 }
 
 // Minimal in-memory throttle: 5 requests per minute per IP.
@@ -58,11 +60,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please correct the highlighted fields.", errors }, { status: 422 });
   }
 
+  let id: string;
   try {
-    await saveRequest(values);
+    id = await saveRequest(values);
   } catch (err) {
     console.error("Failed to store demo request", err);
     return NextResponse.json({ error: "We couldn't save your request. Please try again." }, { status: 500 });
   }
+  // The request is saved; email problems are logged inside and never fail the response.
+  await sendDemoRequestEmails(id, values);
   return NextResponse.json({ ok: true }, { status: 201 });
 }

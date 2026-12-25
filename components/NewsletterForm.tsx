@@ -1,16 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import Toast from "./Toast";
 
 export default function NewsletterForm() {
-  const [state, setState] = useState<"idle" | "loading" | "done" | "error">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "error">("idle");
   const [msg, setMsg] = useState("");
+  const [toastId, setToastId] = useState(0);
+  const sending = useRef(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (sending.current) return;
+    sending.current = true;
     const form = e.currentTarget;
     const email = String(new FormData(form).get("email") ?? "");
     setState("loading");
+    setMsg("");
     try {
       const res = await fetch("/api/subscribe", {
         method: "POST",
@@ -20,11 +26,13 @@ export default function NewsletterForm() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
       form.reset();
-      setState("done");
-      setMsg("Thanks for subscribing!");
+      setState("idle");
+      setToastId((n) => n + 1);
     } catch (err) {
       setState("error");
       setMsg(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -49,9 +57,10 @@ export default function NewsletterForm() {
           {state === "loading" ? "Sending…" : "Subscribe"}
         </button>
       </div>
-      <p role="status" className={`mt-1.5 min-h-5 text-xs ${state === "error" ? "text-[#ff9c8f]" : "text-white/70"}`}>
-        {state === "done" || state === "error" ? msg : ""}
+      <p role="alert" className="mt-1.5 min-h-5 text-xs text-[#ff9c8f]">
+        {state === "error" ? msg : ""}
       </p>
+      <Toast id={toastId} message="Thanks for subscribing!" />
     </form>
   );
 }

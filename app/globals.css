@@ -115,3 +115,30 @@ body { background: var(--page); color: var(--ink); font-family: var(--font-inter
 .video-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin-top: -5px; border-radius: 999px; background: var(--brand); border: 2px solid #fff; box-shadow: 0 1px 4px rgb(17 24 39 / .3); }
 .video-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 999px; background: var(--brand); border: 2px solid #fff; box-shadow: 0 1px 4px rgb(17 24 39 / .3); }
 .video-range:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+/* Newsletter toast: slides in from the right (from above on small screens). */
+@keyframes toast-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes toast-in-up { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: none; } }
+.toast { animation: toast-in-up .35s cubic-bezier(.22,1,.36,1) both; transition: opacity .2s ease, transform .2s ease; }
+.toast[data-leaving="true"] { opacity: 0; transform: translateY(-8px); }
+@media (min-width: 640px) {
+  .toast { animation-name: toast-in; }
+  .toast[data-leaving="true"] { transform: translateX(16px); }
+}
+
+/* Demo success checkmark: ring + circle pop once, then the tick draws, then dots burst. */
+@keyframes sc-circle { from { opacity: 0; transform: scale(.4); } 60% { transform: scale(1.08); } to { opacity: 1; transform: none; } }
+@keyframes sc-ring { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes sc-dot { 0% { opacity: 0; transform: scale(0); } 60% { opacity: 1; transform: scale(1.3); } 100% { opacity: .85; transform: scale(1); } }
+.sc-ring, .sc-circle, .sc-dot { transform-box: fill-box; transform-origin: center; }
+.sc-ring { animation: sc-ring .5s ease-out both; }
+.sc-circle { animation: sc-circle .55s cubic-bezier(.34,1.3,.64,1) .05s both; }
+.sc-tick { stroke-dasharray: 1; animation: draw .45s ease-out .6s both; }
+.sc-dot { animation: sc-dot .45s ease-out both; animation-delay: var(--d, 1s); }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; transition: none; }
+  .sc-ring, .sc-circle, .sc-dot { animation: none; }
+  .sc-dot { opacity: .85; }
+  .sc-tick { animation: none; stroke-dasharray: none; }
+}

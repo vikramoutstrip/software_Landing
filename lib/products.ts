@@ -102,35 +102,36 @@ export const products: Product[] = [
 export const benefits = [
   {
     icon: "layers",
-    title: "One platform, no silos",
-    text: "Every app shares the same customers, ledgers and users. Enter data once and it flows everywhere.",
-  },
-  {
-    icon: "shield",
-    title: "Compliance built in",
-    text: "GST, TDS and DSC workflows follow current Indian regulations and are updated as rules change.",
+    title: "One AI assistant across all your apps",
+    text: "Ask about a payment, check a filing deadline or find a team task. Your AI assistant works across the Outstrip software suite.",
   },
   {
     icon: "bolt",
-    title: "Fast to start",
-    text: "Import from Excel or Tally-style data and be productive in days, not months.",
+    title: "Create entries by chatting",
+    text: "Describe a sale or purchase in your own words. AI prepares a draft voucher for you to review and confirm.",
+  },
+  {
+    icon: "shield",
+    title: "Stay on top of GST and TDS",
+    text: "Ask AI which returns are due, which challans are pending and what needs your attention before filing.",
   },
   {
     icon: "lock",
-    title: "Secure by default",
-    text: "Encrypted data, role-based access and daily backups protect your business records.",
+    title: "You decide what gets saved",
+    text: "Review the details of an AI-drafted transaction, make corrections and confirm it when you're ready.",
   },
   {
     icon: "chart",
-    title: "Live reporting",
-    text: "Dashboards that update as you work, so decisions never wait for month-end.",
+    title: "Understand your reports",
+    text: "Ask how this month's sales compare with last month's or which invoices are overdue. AI explains the numbers in plain language.",
   },
   {
     icon: "support",
-    title: "People who answer",
-    text: "Onboarding, training and support from the team that builds the software.",
+    title: "Get help as you work",
+    text: "Not sure how to reconcile a bank statement or sign a PDF? Ask AI to walk you through the steps.",
   },
 ];
+
 
 export const steps = [
   { title: "Tell us your needs", text: "A 30-minute call to map your processes and pick the right apps." },

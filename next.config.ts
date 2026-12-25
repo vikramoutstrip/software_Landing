@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: ["width-retake-unstirred.ngrok-free.dev"],
+
   experimental: {
     agentFeedback: true,
   },

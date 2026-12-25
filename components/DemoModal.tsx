@@ -13,6 +13,28 @@ type Status = "idle" | "submitting" | "success" | "error";
 const field =
   "block w-full rounded-none border bg-white px-3.5 py-2 text-sm text-ink outline-none transition-colors placeholder:text-[13px] placeholder:text-muted/70 focus:border-brand focus:ring-1 focus:ring-brand aria-[invalid=true]:border-red-700";
 
+/** Green circle + white tick with a soft ring and a few celebratory dots. Animates once (see globals.css). */
+function SuccessCheck({ size = 104 }: { size?: number }) {
+  const dots = [
+    { x: 14, y: 30, r: 3, c: "#22c55e", d: ".95s" },
+    { x: 84, y: 22, r: 2.5, c: "#86efac", d: "1.05s" },
+    { x: 90, y: 66, r: 3, c: "#22c55e", d: "1s" },
+    { x: 20, y: 82, r: 2.5, c: "#86efac", d: "1.1s" },
+    { x: 52, y: 6, r: 2, c: "#4ade80", d: "1.15s" },
+    { x: 70, y: 90, r: 2, c: "#4ade80", d: "1.2s" },
+  ];
+  return (
+    <svg viewBox="0 0 104 104" width={size} height={size} aria-hidden="true" className="mx-auto block overflow-visible">
+      <circle className="sc-ring" cx="52" cy="52" r="46" fill="#22c55e" fillOpacity=".16" />
+      <circle className="sc-circle" cx="52" cy="52" r="33" fill="#16a34a" />
+      <path className="sc-tick" pathLength={1} d="M38 53l10 10 19-21" fill="none" stroke="#fff" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+      {dots.map((d, i) => (
+        <circle key={i} className="sc-dot" cx={d.x} cy={d.y} r={d.r} fill={d.c} style={{ "--d": d.d } as React.CSSProperties} />
+      ))}
+    </svg>
+  );
+}
+
 export function DemoModalProvider({ children }: { children: ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -21,7 +43,8 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>("idle");
   const [serverError, setServerError] = useState("");
   const [submitted, setSubmitted] = useState({ name: "", email: "" });
-  const submittedName = submitted.name.trim().split(" ")[0];
+  const submittedName = submitted.name.trim().split(/\s+/)[0];
+  const sending = useRef(false);
   const submittedEmail = submitted.email.trim();
 
   const openDemo = useCallback((productSlug?: string) => {
@@ -54,7 +77,7 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (status === "submitting") return;
+    if (sending.current) return;
     const errs = validateDemo(values);
     setErrors(errs);
     setServerError("");
@@ -63,6 +86,7 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
+    sending.current = true;
     setStatus("submitting");
     try {
       const fd = new FormData(e.currentTarget);
@@ -84,6 +108,8 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
     } catch {
       setServerError("We couldn't reach the server. Check your connection and try again.");
       setStatus("error");
+    } finally {
+      sending.current = false;
     }
   }
 
@@ -109,28 +135,30 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
       {children}
       <dialog
         ref={dialogRef}
-        aria-labelledby="demo-title"
+        aria-labelledby={status === "success" ? undefined : "demo-title"}
+        aria-label={status === "success" ? "Demo request received" : undefined}
         onClose={() => { document.documentElement.style.overflow = ""; }}
         onClick={(e) => { if (e.target === dialogRef.current && !busy) close(); }}
-        className="m-auto max-h-[92dvh] w-[min(94vw,640px)] overflow-y-auto rounded-none border border-line bg-white p-0 text-ink shadow-[0_24px_60px_-20px_rgba(17,24,39,.35)] backdrop:bg-ink/45"
+        className={`m-auto max-h-[92dvh] ${status === "success" ? "w-[min(92vw,400px)]" : "w-[min(94vw,640px)]"} overflow-y-auto rounded-none border border-line bg-white p-0 text-ink shadow-[0_24px_60px_-20px_rgba(17,24,39,.35)] backdrop:bg-ink/45`}
       >
-        <div className="p-5 sm:p-7">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <h2 id="demo-title" className="text-3xl font-extrabold tracking-tight sm:text-[2rem]">Book a demo</h2>
-              {status !== "success" && <p className="mt-1.5 text-muted">Tell us a little about your business and we&rsquo;ll set up a walkthrough.</p>}
-            </div>
+        <div className={status === "success" ? "p-4 sm:p-5" : "p-5 sm:p-7"}>
+          <div className={`flex items-start gap-4 ${status === "success" ? "justify-end" : "justify-between"}`}>
+            {status !== "success" && (
+              <div>
+                <h2 id="demo-title" className="text-3xl font-extrabold tracking-tight sm:text-[2rem]">Book a demo</h2>
+                <p className="mt-1.5 text-muted">Tell us a little about your business and we&rsquo;ll set up a walkthrough.</p>
+              </div>
+            )}
             <button type="button" onClick={close} aria-label="Close dialog" className="-m-2 grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-none text-ink transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-brand">
               <Icon name="close" />
             </button>
           </div>
 
           {status === "success" ? (
-            <div role="status" className="py-10 text-center">
-              <span className="mx-auto grid h-16 w-16 place-items-center bg-tint text-brand"><Icon name="check" size={32} /></span>
-              <h3 className="mt-5 text-xl font-bold">Thank you, {submittedName}.</h3>
-              <p className="mx-auto mt-2 max-w-sm text-muted">We&rsquo;ve received your demo request. Our team will reach out to you at {submittedEmail}.</p>
-              <button type="button" onClick={close} className={buttonClasses("primary", "mt-7")}>Close</button>
+            <div role="status" className="px-2 pb-4 text-center">
+              <SuccessCheck size={100} />
+              <h3 className="mt-4 text-xl font-bold">Thank you, {submittedName}.</h3>
+              <p className="mx-auto mt-2 max-w-sm break-words text-muted">We&rsquo;ve received your demo request. Our team will reach out to you at {submittedEmail}.</p>
             </div>
           ) : (
             <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-4 grid gap-x-4 gap-y-5 sm:grid-cols-2">
