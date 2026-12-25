@@ -49,6 +49,7 @@ async function ProductContent({ params }: Props) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+
       <main>
         <section className="relative overflow-hidden bg-page">
           <div className="mx-auto max-w-6xl px-5 pb-36 pt-5 sm:pb-44 sm:pt-6 lg:px-8">
@@ -104,10 +105,7 @@ async function ProductContent({ params }: Props) {
   );
 }
 
-/**
- * The route param is read inside Suspense so the header and footer form the instant static shell;
- * every product page is still prerendered via generateStaticParams.
- */
+
 export default function ProductPage({ params }: Props) {
   return (
     <>

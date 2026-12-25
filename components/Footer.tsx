@@ -3,6 +3,7 @@ import Icon from "./Icon";
 import NewsletterForm from "./NewsletterForm";
 import { products } from "@/lib/products";
 import { site } from "@/lib/site";
+import Image from "next/image";
 
 const offices = [
   { name: "Jaipur Office", address: "122/191 Opp. Tarani Hospital, Near Vijay Path, Mansarovar, Jaipur - 302020" },
@@ -26,11 +27,21 @@ export default function Footer() {
       <div className="mx-auto max-w-[1600px] px-5 pt-12 sm:px-8 lg:px-10">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[254fr_179fr_151fr_287fr_371fr] lg:gap-0 lg:pb-1">
           <div className="lg:pr-3">
-            <Link href="/" aria-label="Outstrip home" className="flex items-center gap-3.5">
-              <span className="grid size-[42px] place-items-center rounded-xl bg-brand text-xl font-bold text-white">O</span>
-              <span className="text-[28px] font-semibold tracking-tight">Outstrip</span>
+            <Link
+              href="/"
+              aria-label="Outstrip home"
+              className="inline-flex items-center"
+            >
+              <Image
+                src="/logo.png"
+                alt="Outstrip Logo"
+                width={220}
+                height={54}
+                className="h-14 w-auto object-contain"
+              />
             </Link>
-            <p className="mt-6 max-w-[19rem] text-[15px] leading-[22px] text-white/90">
+
+            <p className="mt-2 max-w-[19rem] text-[15px] leading-[22px] text-white/90">
               Integrated software for accounting, compliance and office operations.
             </p>
           </div>

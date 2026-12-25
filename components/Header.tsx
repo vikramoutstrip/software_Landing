@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useState } from "react";
 import BookDemoButton from "./BookDemoButton";
 import Icon from "./Icon";
+import Image from "next/image";
 
 const links = [
   { href: "/#products", label: "Products" },
@@ -14,13 +15,21 @@ const links = [
 
 export function Logo({ light = false }: { light?: boolean }) {
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="Outstrip home">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-lg font-extrabold text-white shadow-lg">
-        O
-      </span>
-      <span className={`text-xl font-bold tracking-tight ${light ? "text-white" : "text-ink"}`}>
-        Outstrip
-      </span>
+    <Link
+      href="/"
+      className={`flex shrink-0 items-center ${
+        light ? "text-white" : "text-ink"
+      }`}
+      aria-label="Outstrip home"
+    >
+      <Image
+        src="/logo.png"
+        alt="Outstrip Logo"
+        width={220}
+        height={54}
+        priority
+        className="h-10 w-auto object-contain md:h-14"
+      />
     </Link>
   );
 }

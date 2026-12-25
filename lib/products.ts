@@ -18,8 +18,8 @@ export type Product = {
 
 export const products: Product[] = [
   {
-    slug: "accounting",
-    name: "Accounting",
+    slug: "office-accounts",
+    name: "Office Accounts",
     tagline: "Books that balance themselves",
     description:
       "Double-entry accounting with bank reconciliation, invoicing, multi-branch ledgers and real-time financial statements.",
@@ -32,8 +32,8 @@ export const products: Product[] = [
     liveUrl: "https://officeaccounts.com/Home",
   },
   {
-    slug: "dsc-signature",
-    name: "DSC Signature",
+    slug: "pdf-signer",
+    name: "Professional PDF Signer",
     tagline: "Sign anything, legally",
     description:
       "Digital Signature Certificate tools for signing PDFs and filings in bulk, with token management and audit trails.",

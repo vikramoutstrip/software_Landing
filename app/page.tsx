@@ -4,6 +4,7 @@ import BookDemoButton from "@/components/BookDemoButton";
 import Button from "@/components/Button";
 import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
+import ProductDemoVideo from "@/components/ProductDemoVideo";
 import ProductTile from "@/components/ProductTile";
 import Reveal from "@/components/Reveal";
 import SectionHeading from "@/components/SectionHeading";
@@ -82,7 +83,7 @@ export default function Home() {
               <Button href="#products" className="w-full sm:w-auto">Explore Products <Icon name="arrow" size={18} /></Button>
               <BookDemoButton variant="secondary" className="w-full sm:w-auto">Request a Demo</BookDemoButton>
               {/* hand-drawn arrow + note */}
-              <div className="hand pointer-events-none absolute left-1/2 top-14 ml-44 hidden whitespace-nowrap text-left text-2xl text-brand/80 lg:block" aria-hidden="true">
+              <div className="hand pointer-events-none absolute left-1/2 top-14 ml-44 hidden whitespace-nowrap text-left text-2xl text-blue-900/70 lg:block" aria-hidden="true">
                 <svg className="mb-1 ml-1 h-10 w-14 rotate-180" viewBox="0 0 56 40" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M4 4c22 0 40 6 44 28M40 24l8 9 6-10" />
                 </svg>
@@ -121,6 +122,20 @@ export default function Home() {
           </div>
         </section>
 
+        {/* PRODUCT DEMO VIDEO */}
+        <section className="bg-white py-16 lg:py-24" aria-labelledby="demo-video-title">
+          <div className="mx-auto max-w-5xl px-5 text-center lg:px-8">
+            <Reveal>
+              <SectionHeading id="demo-video-title" size="md" align="center" text="AI-powered software for smarter businesses." highlights={[{ word: "AI-powered", style: "underline", accent: "amber" }]} />
+            </Reveal>
+            <div className="mt-10 lg:mt-12">
+              <ProductDemoVideo src="/videos/OfficeAccounts_Product_Showcase.mp4" type="video/mp4" aspect="16 / 9" label="Outstrip software demonstration video" />
+            </div>
+            <p className="mx-auto mt-8 max-w-2xl text-sm leading-relaxed text-muted">
+              Discover how our software simplifies your daily operations, automates workflows, and helps your business grow.
+            </p>
+          </div>
+        </section>
 
         {/* WHY */}
         <section id="why" className="topo-bg py-20 lg:py-28">

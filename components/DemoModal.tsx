@@ -20,15 +20,11 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
   const [errors, setErrors] = useState<DemoErrors>({});
   const [status, setStatus] = useState<Status>("idle");
   const [serverError, setServerError] = useState("");
-  const [today, setToday] = useState("");
   const [submitted, setSubmitted] = useState({ name: "", email: "" });
   const submittedName = submitted.name.trim().split(" ")[0];
   const submittedEmail = submitted.email.trim();
 
   const openDemo = useCallback((productSlug?: string) => {
-    const d = new Date();
-    const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    setToday(iso);
     setValues({ ...emptyDemo, interestedProducts: productOptions.some((o) => o.value === productSlug) ? [productSlug!] : [] });
     setErrors({});
     setServerError("");
@@ -59,7 +55,7 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (status === "submitting") return;
-    const errs = validateDemo(values, today);
+    const errs = validateDemo(values);
     setErrors(errs);
     setServerError("");
     const first = Object.keys(errs)[0];
@@ -118,11 +114,11 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
         onClick={(e) => { if (e.target === dialogRef.current && !busy) close(); }}
         className="m-auto max-h-[92dvh] w-[min(94vw,640px)] overflow-y-auto rounded-none border border-line bg-white p-0 text-ink shadow-[0_24px_60px_-20px_rgba(17,24,39,.35)] backdrop:bg-ink/45"
       >
-        <div className="p-6 sm:p-9">
+        <div className="p-5 sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 id="demo-title" className="text-3xl font-extrabold tracking-tight sm:text-[2rem]">Book a demo</h2>
-              {status !== "success" && <p className="mt-2 text-muted">Tell us a little about your business and we&rsquo;ll set up a walkthrough.</p>}
+              {status !== "success" && <p className="mt-1.5 text-muted">Tell us a little about your business and we&rsquo;ll set up a walkthrough.</p>}
             </div>
             <button type="button" onClick={close} aria-label="Close dialog" className="-m-2 grid h-10 w-10 shrink-0 cursor-pointer place-items-center rounded-none text-ink transition-colors hover:bg-soft focus-visible:outline-2 focus-visible:outline-brand">
               <Icon name="close" />
@@ -137,34 +133,34 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
               <button type="button" onClick={close} className={buttonClasses("primary", "mt-7")}>Close</button>
             </div>
           ) : (
-            <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-6 grid gap-x-5 gap-y-4 sm:grid-cols-2">
+            <form ref={formRef} onSubmit={onSubmit} noValidate className="mt-4 grid gap-x-4 gap-y-5 sm:grid-cols-2">
               {status === "error" && (
                 <p role="alert" className="border border-red-700/40 bg-red-50 px-4 py-3 text-sm text-red-800 sm:col-span-2">{serverError}</p>
               )}
               <div>
                 <label htmlFor="demo-name" className={label}>Full Name <span aria-hidden="true" className="text-red-600">*</span></label>
-                <input type="text" autoComplete="name" placeholder="e.g. Rahul Sharma" {...props("name", true)} />
+                <input type="text" autoComplete="name" placeholder="Rahul Sharma" {...props("name", true)} />
                 {err_("name")}
               </div>
               <div>
                 <label htmlFor="demo-company" className={label}>Company Name <span aria-hidden="true" className="text-red-600">*</span></label>
-                <input type="text" autoComplete="organization" placeholder="e.g. Acme Technologies" {...props("company", true)} />
+                <input type="text" autoComplete="organization" placeholder="Acme Technologies" {...props("company", true)} />
                 {err_("company")}
               </div>
               <div>
                 <label htmlFor="demo-email" className={label}>Email Address <span aria-hidden="true" className="text-red-600">*</span></label>
-                <input type="email" autoComplete="email" inputMode="email" placeholder="e.g. rahul@acme.com" {...props("email", true)} />
+                <input type="email" autoComplete="email" inputMode="email" placeholder="rahul@acme.com" {...props("email", true)} />
                 {err_("email")}
               </div>
               <div>
                 <label htmlFor="demo-mobile" className={label}>Mobile Number <span aria-hidden="true" className="text-red-600">*</span></label>
-                <input type="tel" autoComplete="tel" inputMode="tel" placeholder="e.g. +91 98765 43210" {...props("mobile", true)} />
+                <input type="tel" autoComplete="tel" inputMode="tel" placeholder="+91 98765 43210" {...props("mobile", true)} />
                 {err_("mobile")}
               </div>
               <fieldset className="sm:col-span-2" aria-describedby={errors.interestedProducts ? "interestedProducts-err" : undefined}>
-                <div className=" flex items-center gap-4 mb-2">
-                  <legend className="block text-sm font-semibold text-ink">Interested Products <span aria-hidden="true" className="text-red-600">*</span></legend>
-                  <p className="text-xs text-muted">(Select one or more products)</p>
+                <div className="mb-2 flex items-center gap-3">
+                  <legend className="block text-sm font-semibold text-ink">Interested Products</legend>
+                  <p className="text-xs text-muted">(Optional – select any that apply)</p>
                 </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   {productOptions.map((o) => {
@@ -172,7 +168,7 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
                     return (
                       <label
                         key={o.value}
-                        className={`flex cursor-pointer items-center gap-2.5 border px-3 py-2.5 text-[15px] transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${on ? "border-brand/50 bg-brand/15 text-ink" : errors.interestedProducts ? "border-red-700 bg-white" : "border-line bg-white hover:border-brand/40"
+                        className={`flex cursor-pointer items-center gap-2 border px-2.5 py-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-brand ${on ? "border-brand/50 bg-brand/15 text-ink" : errors.interestedProducts ? "border-red-700 bg-blue-50" : "border-line bg-blue-50 hover:border-brand/40"
                           }`}
                       >
                         <input
@@ -183,21 +179,16 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
                           onChange={() => toggleProduct(o.value)}
                           disabled={busy}
                           aria-invalid={errors.interestedProducts ? true : undefined}
-                          className="size-4 shrink-0 accent-brand"
+                          className="size-3.5 shrink-0 accent-brand"
                         />
-                        <Icon name={o.icon} size={22} className="hidden shrink-0 text-ink min-[420px]:block" />
-                        <span className="min-w-0 text-sm font-semibold sm:text-[15px]">{o.label}</span>
+                        <Icon name={o.icon} size={16} className="hidden shrink-0 text-ink min-[420px]:block" />
+                        <span className="min-w-0 text-[13px] font-semibold leading-tight sm:text-sm">{o.label}</span>
                       </label>
                     );
                   })}
                 </div>
                 {errors.interestedProducts && <p id="interestedProducts-err" className="mt-1.5 text-sm text-red-700">{errors.interestedProducts}</p>}
               </fieldset>
-              <div className="sm:col-span-2">
-                <label htmlFor="demo-date" className={label}>Preferred Demo Date</label>
-                <input type="date" min={today} {...props("date")} />
-                {err_("date")}
-              </div>
               <div className="sm:col-span-2">
                 <label htmlFor="demo-message" className={label}>Message / Requirements</label>
                 <textarea rows={3} maxLength={1000} placeholder="e.g. Tell us about your requirements, current setup, or any specific use case." {...props("message")} />
@@ -207,7 +198,7 @@ export function DemoModalProvider({ children }: { children: ReactNode }) {
               <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
                 <label>Website <input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
               </div>
-              <div className="flex flex-col-reverse gap-3 pt-1 sm:col-span-2 sm:flex-row sm:justify-end">
+              <div className="flex flex-col-reverse gap-3 pt-0.5 sm:col-span-2 sm:flex-row sm:justify-end">
                 <button type="button" onClick={close} disabled={busy} className={buttonClasses("secondary")}>Cancel</button>
                 <button type="submit" disabled={busy} aria-busy={busy} className={buttonClasses("primary", "min-w-40")}>
                   {busy ? (<><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" />Sending…</>) : "Request Demo"}

@@ -29,7 +29,7 @@ function Decorated({ h, children }: { h: Highlight; children: string }) {
     <span className="relative isolate inline-block whitespace-nowrap">
       {children}
       {h.style === "underline" && (
-        <svg aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-2 h-3 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none">
+        <svg aria-hidden className="pointer-events-none absolute inset-x-0 -bottom-2 h-4 w-full overflow-visible" viewBox="0 0 100 12" preserveAspectRatio="none">
           <path d="M1 8 C18 3 36 10 55 5 S86 4 99 7" stroke={c} strokeWidth={5} {...stroke} />
         </svg>
       )}
